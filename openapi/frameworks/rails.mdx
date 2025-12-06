@@ -1,48 +1,50 @@
 ---
-title: How To Generate OpenAPI/Swagger Documentation with RSwag for Rails APIs
-description: "Learn how to generate OpenAPI specifications for your Rails API using RSwag and create SDKs with Speakeasy."
+title: How To Generate OpenAPI Documentation with Rswag for Ruby on Rails
+description: "Learn how to generate OpenAPI specifications for your Rails App using Rswag and create SDKs with Speakeasy."
 ---
 
-# How to generate OpenAPI documentation with RSwag for Rails APIs
+# How to generate OpenAPI documentation with Rswag for Ruby on Rails
 
-When building APIs with Ruby on Rails, clear and accurate documentation is essential for your API consumers. [The OpenAPI Specification](https://swagger.io/specification/) (formerly Swagger) has become the industry standard for documenting RESTful APIs. However, manually writing and maintaining OpenAPI documents can be a time-consuming and error-prone process.
+When building APIs in your Ruby on Rails application you're already fully onboard with "Convention over Configuration", building RESTful routes is a standard for most Rails developers, so is writting tests using Test Driven Development (TDD), but creating an OpenAPI document that accurately describes your API is another matter.
 
-[RSwag](https://github.com/rswag/rswag) solves this problem by allowing you to generate OpenAPI documents directly from your RSpec tests. This ensures your documentation always stays in sync with your actual API implementation.
+[The OpenAPI Specification](https://swagger.io/specification/) (formerly Swagger) has become the industry standard for documenting RESTful APIs, but manually writing and maintaining OpenAPI documents can be a time-consuming and error-prone process.
+
+[Rswag](https://github.com/rswag/rswag) solves this problem by allowing you to generate OpenAPI documents directly from your RSpec tests. This ensures your documentation always stays in sync with your actual API implementation.
 
 In this guide, we'll demonstrate how you can do the following:
 
-- Document a Rails API with RSwag's RSpec-based domain-specific language (DSL).
+- Document a Rails API with Rswag's RSpec-based domain-specific language (DSL).
 - Generate OpenAPI documents.
 - Use the Speakeasy CLI to generate client SDKs.
 
 We'll also look at how to customize OpenAPI documents and troubleshoot some common issues.
 
-## What is RSwag?
+## What is Rswag?
 
-[RSwag](https://github.com/rswag/rswag) is a Ruby gem that helps you create documentation for your Rails APIs. Unlike other frameworks that let you add documentation directly in your code with comments, such as Django and FastAPI, RSwag builds your API documentation through your tests.
+[Rswag](https://github.com/rswag/rswag) is a Ruby gem that helps you create documentation for your Rails APIs. Unlike other Ruby Gems where you add your API documentation directly in your code with comments and/or special attributes. Rswag builds your API documentation through your tests.
 
-The basic idea behind RSwag is simple: You write special RSpec tests that describe what your API does, and RSwag uses these tests to generate OpenAPI documentation. This is different from most documentation tools because you're testing and documenting at the same time.
+The idea behind Rswag is simple: You write RSpec tests that describe what your API does using Rswag's extended rspec-rails OpenAPI-based DSL, and then Rswag uses those tests to generate your OpenAPI documentation. The benefit here is that unlike other tools you're not only testing your application you're testing and documenting at the same time.
 
 ### Wait, what's RSpec?
 
-[RSpec](https://rspec.info/) is a testing framework for Ruby that lets you write tests for your code. RSpec has a DSL that lets you write tests in a way that is easy to read and understand. RSwag is an extension of RSpec that uses RSpec's DSL to describe your API endpoints and then generates the OpenAPI document from those API definition files.
+[RSpec](https://rspec.info/) is a Ruby testing framework, that lets you write tests for your code. Specificly [rspec-rails](https://github.com/rspec/rspec-rails) brings RSpec testing to your Rails application. RSpec has a DSL (Domain Specfic Language) that lets you write tests in a way that is easy to read and understand. Rswag builds on this with its OpenAPI-based DSL to describe your API endpoints and then generate the OpenAPI document from your spec tests.
 
 ### So, to summarize:
 
 ```mermaid
 graph TD
     R[(Rails API endpoints)] -->|are defined in| A[RSpec request specs]
-    A -->|feed| B[RSwag generator]
+    A -->|feed| B[Rswag generator]
     B --> |generate| C[(OpenAPI document)]
 ```
 
-RSwag has three main parts that we'll use in this guide:
+Rswag has three main parts that we'll use in this guide:
 
-- `rswag-specs`: This adds special test commands to [RSpec](https://rspec.info/) that let you describe your API endpoints. When you run these tests, they check whether your API works correctly and collect information for the documentation.
+- `rswag-specs`: This adds an OpenAPI-based DSL to [RSpec](https://rspec.info/) that let you describe your API endpoints. When you run these spec tests, they check whether your API works correctly and collect information for the documentation.
 - `rswag-api`: This creates an endpoint in your Rails app that serves the OpenAPI document (in JSON or YAML format) so other tools can use it.
-- `rswag-ui`: This adds the Swagger documentation UI to your app, giving you a nice webpage for viewing and trying out your API.
+- `rswag-ui`: This adds the OpenAPI documentation UI to your app, giving you a nice webpage for viewing and trying out your API.
 
-What makes RSwag really useful is that your documentation is always up-to-date with your code. If you change how your API works but forget to update the documentation, your tests will fail. This helps you catch documentation errors early. Also, since the documentation is generated from tests that actually run against your API, you can be confident that what's in the documentation really works.
+What makes Rswag really useful is that your documentation is always up-to-date with your code. If you change how your API works but forget to update the documentation, your tests will fail. This helps you catch documentation errors early. Also, since the documentation is generated from tests that actually run against your API, you can be confident that what's in the documentation really works.
 
 ## Example API repository
 
@@ -63,9 +65,9 @@ To follow this guide, you should have:
 - Ruby on Rails installed
 - A Rails API application (you can use the example app provided above)
 
-## Adding RSwag to your Rails application
+## Adding Rswag to your Rails application
 
-Let's begin by adding RSwag to our Rails application. First, add the RSwag gems to your application's Gemfile:
+Let's begin by adding Rswag to our Rails application. First, add the Rswag gems to your application's Gemfile:
 
 ```ruby filename="Gemfile"
 group :development, :test do
@@ -76,7 +78,7 @@ gem 'rswag-api'
 gem 'rswag-ui'
 ```
 
-The `rswag-specs` gem is only needed for development and testing, while the `rswag-api` and `rswag-ui` gems are required in all environments.
+The `rswag-specs` gem is only needed for development and testing, while the `rswag-api` and `rswag-ui` gems are required in all environments. As this allows other tools to interact with your OpenAPI specs.
 
 After updating your Gemfile, install the gems:
 
@@ -84,7 +86,7 @@ After updating your Gemfile, install the gems:
 bundle install
 ```
 
-Now, run the RSwag generators to set up the necessary files:
+Now, run the Rswag generators to set up the necessary files:
 
 ```bash
 rails generate rswag:api:install
@@ -94,14 +96,14 @@ rails generate rswag:specs:install
 
 These generators create several important files, including:
 
-- `config/initializers/rswag_api.rb`, which configures how the OpenAPI files are served
-- `config/initializers/rswag_ui.rb`, which configures the Swagger UI
+- `config/initializers/rswag_api.rb`, which configures how the Rails Enginge exposes the OpenAPI files
+- `config/initializers/rswag_ui.rb`, which configures the OpenAPI UI and OpenAPI endpoints
 - `spec/swagger_helper.rb`, which sets up RSpec for generating OpenAPI specifications
-- `config/routes.rb`, where the generators mount Rswag
+- `config/routes.rb`, configures where Rails mounts Rswag's OpenAPI documentation engine
 
-## Configuring RSwag
+## Configuring Rswag
 
-Now that we have the RSwag components installed, we need to configure them to work with our API.
+Now that we have the Rswag components installed, we need to configure them to work with our API.
 
 ### Configuring the OpenAPI document generator
 
@@ -111,10 +113,10 @@ Here's an example configuration for our F1 Laps API:
 
 ```ruby filename="swagger_helper.rb"
 RSpec.configure do |config|
-  config.openapi_root = Rails.root.join('swagger').to_s
+  config.openapi_root = Rails.root.to_s + '/openapi'
 
   config.openapi_specs = {
-    'v1/swagger.yaml' => {
+    'v1/openapi.yaml' => {
       openapi: '3.0.1',
       info: {
         title: 'F1 Laps API',
@@ -164,13 +166,13 @@ This configuration defines:
 - Security schemes for authentication, such as JWT bearer tokens
 - Server information
 
-### Configuring the Swagger UI
+### Configuring the OpenAPI UI
 
-You can customize the Swagger UI through the `config/initializers/rswag_ui.rb` file, which will be rendered at `<your-api-url>/api-docs` by default:
+You can customize the OpenAPI UI through the `config/initializers/rswag_ui.rb` file, which will be rendered at `<your-api-url>/api-docs` by default:
 
 ```ruby filename="rswag_ui.rb"
 Rswag::Ui.configure do |c|
-  c.openapi_endpoint '/api-docs/v1/swagger.yaml', 'F1 Laps API V1'
+  c.openapi_endpoint '/api-docs/v1/openapi.yaml', 'F1 Laps API V1'
 
   # UI configuration options
   c.config_object['defaultModelsExpandDepth'] = 2
@@ -187,17 +189,19 @@ end
 
 ### Configuring the OpenAPI files (rswag_api.rb)
 
-The `config/initializers/rswag_api.rb` file configures how the OpenAPI files are served:
+The `config/initializers/rswag_api.rb` file configures the root location where the OpenAPI files are served:
 
 ```ruby filename="rswag_api.rb"
 Rswag::Api.configure do |c|
-  c.openapi_root = Rails.root.to_s + '/swagger'
+  c.openapi_root = Rails.root.to_s + '/openapi'
 end
 ```
 
-## Writing RSwag documentation specs
+As we're using rswag-specs to generate OpenAPI files, we will need to ensure both `rswag-api` and `swagger_helper.rb use the same <openapi_root>. The reason for the ability to have different settings is for the usecase you install `rswag-api` independently and create your OpenAPI files manually.
 
-The most powerful feature of RSwag is its ability to generate OpenAPI documentation directly from your RSpec tests. These tests not only verify your API's functionality but also produce detailed OpenAPI documentation. Let's look at how to write these OpenAPI documents for different endpoints.
+## Writing Rswag documentation specs
+
+The most powerful feature of Rswag is its ability to generate OpenAPI documentation directly from your RSpec tests. These tests not only verify your API's functionality but also produce detailed OpenAPI documentation. Let's look at how to write these OpenAPI documents for different endpoints.
 
 ### Documenting a simple endpoint
 
@@ -337,9 +341,9 @@ end
 
 This more detailed spec documents multiple HTTP methods, query parameters, request bodies, different response types, and nested routes. The `let` statements provide test data that will be used when executing the tests.
 
-### Understanding the RSwag DSL
+### Understanding the Rswag DSL
 
-When writing RSwag documentation specs, you'll use the following elements to describe your API:
+When writing Rswag documentation specs, you'll use the following elements to describe your API:
 
 - **Path and HTTP method definitions:** The `path` method defines the API endpoint being documented.
 
@@ -436,27 +440,35 @@ When writing RSwag documentation specs, you'll use the following elements to des
 After writing your documentation specs, you can generate the OpenAPI document by running a single `rake` task:
 
 ```bash
-RAILS_ENV=test # first we need to set the environment
+rake rswag:specs:swaggerize
 ```
 
+Or you could run the aliased command as
+
 ```bash
-rake rswag:specs:swaggerize
+rake rswag
+```
+
+If this doesn't work you may need to set your environment to "test" using the following command
+
+```bash
+RAILS_ENV=test rails rswag
 ```
 
 This command performs two important steps:
 
-- It runs your RSwag specs to validate that your API implementation matches the documentation.
+- It runs your Rswag specs to validate that your API implementation matches the documentation.
 - It generates the OpenAPI document file at the configured location.
 
-The result is an OpenAPI document (for example, `swagger/v1/swagger.yaml`) that you can use with various tools, including the built-in Swagger UI and the Speakeasy CLI.
+The result is an OpenAPI document (for example, `openapi/v1/openapi.yaml`) that you can use with various tools, including the built-in OpenAPI UI and the Speakeasy CLI.
 
-If your tests fail during this process, it indicates that your API implementation doesn't match your documentation. This is a valuable feature of RSwag, as it ensures your documentation stays accurate and up-to-date with your actual implementation.
+If your tests fail during this process, it indicates that your API implementation doesn't match your documentation. This is a valuable feature of Rswag, as it ensures your documentation stays accurate and up-to-date with your actual implementation.
 
 ### Understanding the generated OpenAPI document
 
-After running the `rswag:specs:swaggerize` command, RSwag generates a comprehensive OpenAPI document. Here's what a section of that generated document looks like for the lap times endpoint:
+After running the `rswag:specs:swaggerize` command, Rswag generates a comprehensive OpenAPI document. Here's what a section of that generated document looks like for the lap times endpoint:
 
-```yaml filename="swagger.yaml"
+```yaml filename="openapi.yaml"
 # Generated OpenAPI spec for Lap Times endpoint
 "/api/v1/lap_times":
   get:
@@ -551,7 +563,7 @@ After running the `rswag:specs:swaggerize` command, RSwag generates a comprehens
               - lap_number
 ```
 
-You can see how RSwag has automatically documented:
+You can see how Rswag has automatically documented:
 
 - The HTTP methods (`GET` and `POST`)
 - Query parameters for filtering
@@ -559,11 +571,11 @@ You can see how RSwag has automatically documented:
 - Response codes and schemas
 - The required fields
 
-This is all generated from your RSwag spec files and matches the actual implementation of your API.
+This is all generated from your Rswag spec files and matches the actual implementation of your API.
 
 ## Customizing your OpenAPI document
 
-While the basic RSwag setup provides a solid foundation, you can customize your OpenAPI documents and enhance them with additional details to make your doc more useful to API consumers.
+While the basic Rswag setup provides a solid foundation, you can customize your OpenAPI documents and enhance them with additional details to make your document more useful to API consumers.
 
 ### Documenting authentication
 
@@ -643,13 +655,13 @@ This allows you to define common models once and reference them throughout your 
 
 ## Troubleshooting common issues
 
-Let's look at some of the common issues you may encounter when using RSwag and how you can troubleshoot them.
+Let's look at some of the common issues you may encounter when using Rswag and how you can troubleshoot them.
 
 ### Missing documentation
 
-If the endpoints don't appear in your Swagger UI:
+If the endpoints don't appear in your OpenAPI UI:
 
-- Ensure your specs include the proper RSwag DSL syntax.
+- Ensure your specs include the proper Rswag DSL syntax.
 - Verify that your spec files are in the correct location.
 - Check that your controller routes match the paths in your specs.
 
@@ -657,7 +669,7 @@ Ideally, the CLI will give you a good error message if something is missing.
 
 ### Test failures
 
-If your RSwag specs fail, it may be because the implementation doesn't match the documentation. To fix this, check the generated OpenAPI document to see what is missing, then update your specs to match the implementation.
+If your Rswag specs fail, it may be because the implementation doesn't match the documentation. To fix this, check the generated OpenAPI document to see what is missing, then update your specs to match the implementation.
 
 Make sure to check the required parameters in both specs and controllers.
 
@@ -667,7 +679,7 @@ If your OpenAPI document hasn't been generated correctly, check that you are run
 
 ## Generating SDKs with Speakeasy
 
-Once you have created your OpenAPI document with RSwag, you can use Speakeasy to generate client SDKs for your API. This makes it easy for developers to interact with your API in their preferred programming language.
+Once you have created your OpenAPI document with Rswag, you can use Speakeasy to generate client SDKs for your API. This makes it easy for developers to interact with your API in their preferred programming language.
 
 First, install the Speakeasy CLI:
 
@@ -683,10 +695,10 @@ To generate a client SDK, run the following command from the root of your projec
 speakeasy quickstart
 ```
 
-Follow the prompts to provide your OpenAPI document location (`swagger/v1/swagger.yaml`) and configure your SDK options.
+Follow the prompts to provide your OpenAPI document location (`openapi/v1/openapi.yaml`) and configure your SDK options.
 
 Speakeasy then generates a complete SDK based on your API specification, making it easy for developers to integrate with your API.
 
 ## Summary
 
-In this guide, we've explored how you can use RSwag to generate OpenAPI documents for your Rails API. We've covered how to document your API endpoints using RSwag's RSpec-based DSL and then use RSwag to generate your OpenAPI document, as well as how you can customize the OpenAPI document and use it to generate client SDKs with Speakeasy.
+In this guide, we've explored how you can use Rswag to generate OpenAPI documents for your Rails API. We've covered how to document your API endpoints using Rswag's RSpec-based DSL and then use Rswag to generate your OpenAPI document, as well as how you can customize the OpenAPI document and use it to generate client SDKs with Speakeasy.
